@@ -1,12 +1,12 @@
 name: proyecto_final
-description: "Aplicación para el Ministerio de Medio Ambiente RD"
+description: Aplicación para el Ministerio de Medio Ambiente RD
 
-publish_to: "none"
+publish_to: 'none'
 
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.0.0 <4.0.0"
+  sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
   flutter:
@@ -17,16 +17,14 @@ dependencies:
   image_picker: ^1.0.4
   geolocator: ^11.0.1
   video_player: ^2.8.2
-  #carousel_slider: ^4.2.1
-  carousel_slider: ^5.0.0
+  carousel_slider: ^5.0.0  # Actualizado a versión compatible
   flutter_map: ^5.0.0
   latlong2: ^0.9.0
-  flutter_dotenv: ^5.1.0
   url_launcher: ^6.2.0
   intl: ^0.18.1
   cached_network_image: ^3.3.0
   fluttertoast: ^8.2.4
-  chewie: ^1.12.1
+  chewie: ^1.5.0
 
 dev_dependencies:
   flutter_test:
@@ -35,7 +33,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  # assets:
-  #   - assets/images/
-  #   - assets/icons/
-  #   - .env
+  assets:
+    - assets/images/
+    - assets/icons/
