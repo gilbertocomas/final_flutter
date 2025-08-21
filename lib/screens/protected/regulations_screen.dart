@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:proyecto_final/models/normativa_model.dart';
 import 'package:proyecto_final/services/api_service.dart';
+import 'package:proyecto_final/services/auth_service.dart';
 import 'package:proyecto_final/utils/helpers.dart';
 import 'package:proyecto_final/widgets/loading_indicator.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -16,6 +17,7 @@ class _RegulationsScreenState extends State<RegulationsScreen> {
   List<Normativa> _normativas = [];
   List<Normativa> _filteredNormativas = [];
   bool _isLoading = true;
+  bool _isCheckingAuth = true;
   String _error = '';
   String _searchQuery = '';
   String? _selectedType;
@@ -23,6 +25,18 @@ class _RegulationsScreenState extends State<RegulationsScreen> {
   @override
   void initState() {
     super.initState();
+    _checkAuthentication();
+  }
+
+  Future<void> _checkAuthentication() async {
+    final isLoggedIn = await AuthService.isLoggedIn();
+    if (!isLoggedIn) {
+      Navigator.pushReplacementNamed(context, '/login');
+      return;
+    }
+    setState(() {
+      _isCheckingAuth = false;
+    });
     _loadNormativas();
   }
 
@@ -64,6 +78,12 @@ class _RegulationsScreenState extends State<RegulationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isCheckingAuth) {
+      return const Scaffold(
+        body: LoadingIndicator(message: 'Verificando autenticación...'),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Normativas Ambientales')),
       body: _isLoading

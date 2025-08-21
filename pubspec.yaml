@@ -1,12 +1,12 @@
 name: proyecto_final
 description: Aplicación para el Ministerio de Medio Ambiente RD
 
-publish_to: 'none'
+publish_to: "none"
 
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: ">=3.0.0 <4.0.0"
 
 dependencies:
   flutter:
@@ -17,7 +17,7 @@ dependencies:
   image_picker: ^1.0.4
   geolocator: ^11.0.1
   video_player: ^2.8.2
-  carousel_slider: ^5.0.0  # Actualizado a versión compatible
+  carousel_slider: ^5.0.0 # Actualizado a versión compatible
   flutter_map: ^5.0.0
   latlong2: ^0.9.0
   url_launcher: ^6.2.0
@@ -35,4 +35,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/images/logo_ministerio.png
     - assets/icons/

@@ -1,29 +1,64 @@
 import 'package:flutter/material.dart';
+import 'package:proyecto_final/screens/auth/login_screen.dart';
+import 'package:proyecto_final/screens/public/about_screen.dart';
+import 'package:proyecto_final/screens/public/developers_screen.dart';
+import 'package:proyecto_final/screens/public/measures_screen.dart';
+import 'package:proyecto_final/screens/public/news_screen.dart';
+import 'package:proyecto_final/screens/public/protected_areas_map.dart';
+import 'package:proyecto_final/screens/public/protected_areas_screen.dart';
+import 'package:proyecto_final/screens/public/services_screen.dart';
+import 'package:proyecto_final/screens/public/team_screen.dart';
+import 'package:proyecto_final/screens/public/videos_screen.dart';
+import 'package:proyecto_final/screens/public/volunteer_screen.dart';
 import 'package:proyecto_final/services/auth_service.dart';
 import 'package:proyecto_final/widgets/custom_appbar.dart';
+import 'package:proyecto_final/widgets/custom_drawer.dart';
 import 'package:proyecto_final/widgets/image_slider.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  _HomeScreenState createState() => _HomeScreenState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
-  late List<Widget> _screens;
+  List<Widget>? _screens;
+  bool _isLoggedIn = false;
 
   @override
   void initState() {
     super.initState();
+    _checkLoginStatus();
+    // No inicializar screens aquí porque necesitan context
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Inicializar screens aquí, después de que el widget esté montado
+    _initializeScreens();
+  }
+
+  Future<void> _checkLoginStatus() async {
+    final isLoggedIn = await AuthService.isLoggedIn();
+    setState(() {
+      _isLoggedIn = isLoggedIn;
+    });
+  }
+
+  void _initializeScreens() {
     _screens = [
       _buildHomeContent(),
-      // Aquí se agregarán más pantallas posteriormente
-      Container(
-          color: Colors.blue, child: const Center(child: Text('Servicios'))),
-      Container(
-          color: Colors.green, child: const Center(child: Text('Noticias'))),
+      const ServicesScreen(),
+      const NewsScreen(),
+      const VideosScreen(),
+      const ProtectedAreasScreen(),
+      const MeasuresScreen(),
+      const TeamScreen(),
+      const VolunteerScreen(),
+      const DevelopersScreen(),
     ];
   }
 
@@ -115,20 +150,40 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Asegurarse de que las pantallas estén inicializadas
+    if (_screens == null) {
+      _initializeScreens();
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Scaffold(
       appBar: CustomAppBar(
         title: 'Medio Ambiente RD',
         actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
-              await AuthService.logout();
-              Navigator.pushReplacementNamed(context, '/login');
-            },
-          ),
+          _isLoggedIn
+              ? IconButton(
+                  icon: const Icon(Icons.logout),
+                  onPressed: () async {
+                    await AuthService.logout();
+                    setState(() {
+                      _isLoggedIn = false;
+                    });
+                  },
+                )
+              : IconButton(
+                  icon: const Icon(Icons.login),
+                  onPressed: () {
+                    Navigator.pushNamed(context, '/login').then((_) {
+                      _checkLoginStatus(); // Actualizar estado después de login
+                    });
+                  },
+                ),
         ],
       ),
-      body: _screens[_selectedIndex],
+      drawer: CustomDrawer(isLoggedIn: _isLoggedIn),
+      body: _screens![_selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
         items: const [
           BottomNavigationBarItem(
@@ -142,6 +197,14 @@ class _HomeScreenState extends State<HomeScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.newspaper),
             label: 'Noticias',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.video_library),
+            label: 'Videos',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.forest),
+            label: 'Áreas',
           ),
         ],
         currentIndex: _selectedIndex,

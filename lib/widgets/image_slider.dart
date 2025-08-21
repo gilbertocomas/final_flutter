@@ -9,10 +9,11 @@ class ImageSlider extends StatefulWidget {
 }
 
 class _ImageSliderState extends State<ImageSlider> {
-  final List<String> imageUrls = [
-    'https://adamix.net/medioambiente/images/slider1.jpg',
-    'https://adamix.net/medioambiente/images/slider2.jpg',
-    'https://adamix.net/medioambiente/images/slider3.jpg',
+  // Usar imágenes locales de assets
+  final List<String> imageAssets = [
+    'assets/images/slider1.jpg',
+    'assets/images/slider2.jpg',
+    'assets/images/slider3.jpg',
   ];
 
   final List<String> messages = [
@@ -43,7 +44,7 @@ class _ImageSliderState extends State<ImageSlider> {
               });
             },
           ),
-          items: imageUrls.map((url) {
+          items: imageAssets.map((assetPath) {
             return Builder(
               builder: (BuildContext context) {
                 return Container(
@@ -52,7 +53,7 @@ class _ImageSliderState extends State<ImageSlider> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8.0),
                     image: DecorationImage(
-                      image: NetworkImage(url),
+                      image: AssetImage(assetPath),
                       fit: BoxFit.cover,
                     ),
                   ),
@@ -71,7 +72,7 @@ class _ImageSliderState extends State<ImageSlider> {
                     padding: const EdgeInsets.all(16.0),
                     alignment: Alignment.bottomCenter,
                     child: Text(
-                      messages[imageUrls.indexOf(url)],
+                      messages[imageAssets.indexOf(assetPath)],
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16.0,
@@ -88,7 +89,7 @@ class _ImageSliderState extends State<ImageSlider> {
         const SizedBox(height: 10),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: imageUrls.asMap().entries.map((entry) {
+          children: imageAssets.asMap().entries.map((entry) {
             return Container(
               width: 8.0,
               height: 8.0,

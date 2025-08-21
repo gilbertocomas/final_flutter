@@ -12,6 +12,7 @@ class CustomDrawer extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
+          // Encabezado del drawer
           DrawerHeader(
             decoration: BoxDecoration(
               color: Colors.green[700],
@@ -31,10 +32,19 @@ class CustomDrawer extends StatelessWidget {
                     fontSize: 16,
                   ),
                 ),
+                const SizedBox(height: 5),
+                Text(
+                  isLoggedIn ? 'Usuario Conectado' : 'Usuario Invitado',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                  ),
+                ),
               ],
             ),
           ),
-          // Public sections
+
+          // SECCIONES PÚBLICAS (siempre visibles)
           _buildListTile(
             context,
             icon: Icons.home,
@@ -73,6 +83,12 @@ class CustomDrawer extends StatelessWidget {
           ),
           _buildListTile(
             context,
+            icon: Icons.map,
+            title: 'Mapa de Áreas',
+            onTap: () => Navigator.pushNamed(context, '/protected-areas-map'),
+          ),
+          _buildListTile(
+            context,
             icon: Icons.eco,
             title: 'Medidas Ambientales',
             onTap: () => Navigator.pushNamed(context, '/measures'),
@@ -96,7 +112,7 @@ class CustomDrawer extends StatelessWidget {
             onTap: () => Navigator.pushNamed(context, '/developers'),
           ),
 
-          // Protected sections (only show if logged in)
+          // SECCIONES PROTEGIDAS (solo con login)
           if (isLoggedIn) ...[
             const Divider(),
             const Padding(
@@ -149,15 +165,14 @@ class CustomDrawer extends StatelessWidget {
                   title: 'Cerrar Sesión',
                   onTap: () async {
                     await AuthService.logout();
-                    Navigator.pushReplacementNamed(context, '/login');
+                    Navigator.pushReplacementNamed(context, '/home');
                   },
                 )
               : _buildListTile(
                   context,
                   icon: Icons.login,
                   title: 'Iniciar Sesión',
-                  onTap: () =>
-                      Navigator.pushReplacementNamed(context, '/login'),
+                  onTap: () => Navigator.pushNamed(context, '/login'),
                 ),
         ],
       ),
