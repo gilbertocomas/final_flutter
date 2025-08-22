@@ -4,35 +4,36 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
   static const String baseUrl = 'https://adamix.net/medioambiente';
-  
+
   static Future<Map<String, String>> _getHeaders() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('token');
-    
-    return {
+
+    final headers = {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
-      if (token != null) 'Authorization': 'Bearer $token',
     };
+
+    if (token != null) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+
+    return headers;
   }
-  
+
   static Future<dynamic> get(String endpoint) async {
     try {
       final response = await http.get(
         Uri.parse('$baseUrl$endpoint'),
         headers: await _getHeaders(),
       );
-      
-      if (response.statusCode == 200) {
-        return json.decode(response.body);
-      } else {
-        throw Exception('Failed to load data: ${response.statusCode}');
-      }
+
+      return _handleResponse(response);
     } catch (e) {
-      throw Exception('Failed to connect to API: $e');
+      throw Exception('Error de conexión: $e');
     }
   }
-  
+
   static Future<dynamic> post(String endpoint, dynamic data) async {
     try {
       final response = await http.post(
@@ -40,17 +41,13 @@ class ApiService {
         headers: await _getHeaders(),
         body: json.encode(data),
       );
-      
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return json.decode(response.body);
-      } else {
-        throw Exception('Failed to post data: ${response.statusCode}');
-      }
+
+      return _handleResponse(response);
     } catch (e) {
-      throw Exception('Failed to connect to API: $e');
+      throw Exception('Error de conexión: $e');
     }
   }
-  
+
   static Future<dynamic> put(String endpoint, dynamic data) async {
     try {
       final response = await http.put(
@@ -58,14 +55,30 @@ class ApiService {
         headers: await _getHeaders(),
         body: json.encode(data),
       );
-      
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return json.decode(response.body);
-      } else {
-        throw Exception('Failed to update data: ${response.statusCode}');
-      }
+
+      return _handleResponse(response);
     } catch (e) {
-      throw Exception('Failed to connect to API: $e');
+      throw Exception('Error de conexión: $e');
+    }
+  }
+
+  static dynamic _handleResponse(http.Response response) {
+    final statusCode = response.statusCode;
+    final responseBody = json.decode(response.body);
+
+    if (statusCode >= 200 && statusCode < 300) {
+      return responseBody;
+    } else if (statusCode == 401) {
+      throw Exception('No autorizado: Token inválido o expirado');
+    } else if (statusCode == 403) {
+      throw Exception('Acceso prohibido');
+    } else if (statusCode == 404) {
+      throw Exception('Recurso no encontrado');
+    } else if (statusCode == 409) {
+      throw Exception('Conflicto: ${responseBody['error']}');
+    } else {
+      throw Exception(
+          'Error ${response.statusCode}: ${responseBody['error'] ?? 'Error desconocido'}');
     }
   }
 }
