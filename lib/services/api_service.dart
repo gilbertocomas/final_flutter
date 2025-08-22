@@ -68,6 +68,9 @@ class ApiService {
 
     if (statusCode >= 200 && statusCode < 300) {
       return responseBody;
+    } else if (statusCode == 400) {
+      throw Exception(
+          'Solicitud incorrecta: ${responseBody['error'] ?? 'Campos inválidos'}');
     } else if (statusCode == 401) {
       throw Exception('No autorizado: Token inválido o expirado');
     } else if (statusCode == 403) {
@@ -75,7 +78,8 @@ class ApiService {
     } else if (statusCode == 404) {
       throw Exception('Recurso no encontrado');
     } else if (statusCode == 409) {
-      throw Exception('Conflicto: ${responseBody['error']}');
+      throw Exception(
+          'Conflicto: ${responseBody['error'] ?? 'El recurso ya existe'}');
     } else {
       throw Exception(
           'Error ${response.statusCode}: ${responseBody['error'] ?? 'Error desconocido'}');

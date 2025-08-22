@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:proyecto_final/screens/auth/reset_password_screen.dart';
 import 'package:proyecto_final/screens/protected/my_reports_screen.dart';
 import 'package:proyecto_final/screens/protected/regulations_screen.dart';
 import 'package:proyecto_final/screens/protected/report_damage_screen.dart';
@@ -84,6 +85,11 @@ class MyApp extends StatelessWidget {
           //   return MaterialPageRoute(builder: (context) => const RecoverPasswordScreen());
 
           // Rutas Protegidas (requieren autenticación)
+          case '/reset-password':
+            final email = settings.arguments as String;
+            return MaterialPageRoute(
+              builder: (context) => ResetPasswordScreen(email: email),
+            );
           case '/my-reports':
             return MaterialPageRoute(
                 builder: (context) => const MyReportsScreen());
